@@ -24,8 +24,9 @@
   "budgets": {},
   "std": {
     "stage": "S2",
-    "std_version": "1.1.0",
-    "changelog": "DECISIONS.md"
+    "std_version": "1.2.0",
+    "changelog": "DECISIONS.md",
+    "type": "library"
   },
   "version": "0.2.0",
   "description": "Snímky obrazovky s metadaty a pípnutím pro komentované testovací relace webových aplikací"

@@ -1,5 +1,11 @@
 # DECISIONS.md – deník rozhodnutí
 
+## 2026-12-05 22:30 · sw-standardy 1.2.0: typ `library` (Ondřej)
+
+- `project.json` → `std.type: "library"`; smazané výjimky E1, E3, F1, F2, F3, F5, H2, G4, D4, D5 (skill je teď u knihovny
+  nepočítá, podněty Screenshoteru zpracované v 1.2.0). Zůstává B1. Křivka beze změny 91/94/97 %, ráčna bez regrese.
+- Ondřej souhlasil se sloučením `standardy` → `main`.
+
 ## 2026-12-05 noc · verze 0.2.0 (zapínání z menu aplikace + standardy S2)
 
 - **`vypni()`** (Ondřej: v S200 bude položka menu „zapnout Screenshoter“): ukončí relaci, odpojí posluchače okna, odstraní 📷

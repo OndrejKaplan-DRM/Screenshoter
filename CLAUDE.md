@@ -55,8 +55,8 @@ Repo je připojené ke skillu sw-standardy: github.com/OndrejKaplan-DRM/STANDARD
 - Začátek sešny: `python3 STANDARDS/scripts/std.py session start "co dnes" --repo .`; audit `std.py check . --eslint`.
 - Konec: `std.py session end "shrnutí" --repo .`, zkopírovat `.std/journal.jsonl` do `STANDARDS/denik/journal/screenshoter.jsonl`,
   `std.py digest --global STANDARDS/denik/journal --out STANDARDS/denik/global.md`, commit a push obou rep (STANDARDS: `git pull --rebase`).
-- Výjimky (`.std/waivers.json`): standardy pro hry a aplikace s vykreslovací smyčkou (panel, profily kvality, rozpočet snímku,
-  WebGL) se na knihovnu nevztahují; podnět pro skill je v `STANDARDS/denik/podnety/screenshoter.md`.
+- Typ projektu `library` (`project.json` → `std.type`, od std 1.2.0): standardy her a aplikací (panel, dev režim, profily,
+  rozpočet snímku, WebGL) se nepočítají a `demo/` se nebere jako kód knihovny. Jediná výjimka: B1 (jeden soubor záměrně).
 
 ## Pasti
 - OPFS a IndexedDB ze `file://` v Chromiu bez displeje hlásí SecurityError → zkoušky servírují ukázku přes vlastní http server.

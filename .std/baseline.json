@@ -1,6 +1,6 @@
 {
- "std_version": "1.1.0",
- "date": "2026-12-05T21:25",
+ "std_version": "1.2.0",
+ "date": "2026-12-05T22:30",
  "stage": "S2",
  "eslint": true,
  "results": {
@@ -97,7 +97,7 @@
   "C4": {
    "f": 1.0,
    "values": {
-    "globals": 1
+    "globals": 0
    }
   },
   "C5": {
@@ -125,19 +125,19 @@
    }
   },
   "D4": {
-   "f": 0.0,
+   "f": null,
    "values": {
-    "ctx_lost_missing": 1
+    "ctx_lost_missing": null
    }
   },
   "D5": {
-   "f": 0.5,
+   "f": 1.0,
    "values": {
-    "loop_hygiene_missing": 1
+    "loop_hygiene_missing": 0
    }
   },
   "E1": {
-   "f": 0.0,
+   "f": null,
    "values": {
     "panel_features": 0
    }
@@ -150,7 +150,7 @@
    }
   },
   "E3": {
-   "f": 0.0,
+   "f": null,
    "values": {
     "has_dev_mode": 0
    }
@@ -168,7 +168,7 @@
    }
   },
   "F1": {
-   "f": 0.0,
+   "f": null,
    "values": {
     "profiles": 0
    }
@@ -180,7 +180,7 @@
    }
   },
   "F3": {
-   "f": 0.5,
+   "f": null,
    "values": {
     "draw_calls_low": null,
     "tris_low_k": null
@@ -195,9 +195,9 @@
    }
   },
   "F5": {
-   "f": 0.0,
+   "f": null,
    "values": {
-    "adaptive": 0
+    "adaptive": null
    }
   },
   "G1": {
@@ -219,9 +219,9 @@
    }
   },
   "G4": {
-   "f": 0.0,
+   "f": null,
    "values": {
-    "boot_check": 0
+    "boot_check": null
    }
   },
   "G5": {
@@ -237,7 +237,7 @@
    }
   },
   "H2": {
-   "f": 0.0,
+   "f": null,
    "values": {
     "build_info": 0
    }
@@ -311,7 +311,7 @@
   "J4": {
    "f": 1.0,
    "values": {
-    "unsummarized": 11
+    "unsummarized": 1
    }
   },
   "J5": {
