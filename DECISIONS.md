@@ -1,0 +1,35 @@
+# DECISIONS.md – deník rozhodnutí
+
+## 2026-12-05 · verze 0.1.0 (zadání Ondřeje téhož dne)
+
+- **Spoušť: samotný pravý Ctrl** (Mac: pravý Option), stisk a puštění bez jiné klávesy do 0,9 s. Ondřejovy návrhy nešly:
+  PrintScreen ve Windows 11 otevírá Výstřižky (prohlížeč dostane nanejvýš puštění klávesy), Alt+Mezerník otevře nabídku okna,
+  Ctrl+Mezerník přepíná jazyk klávesnice (Mac, některé vstupní metody Windows). Klávesa pod Esc má v Soustavě 200 tajné menu;
+  F8 je na T460 bez Fn nejspíš režim letadlo (neověřeno). AltGr posílá levý Ctrl, takže psaní @ snímek nespustí.
+- **Telefon a tablet: tlačítko 📷** (přetahovací, podržení = nabídka). Gesto, které s ničím nekoliduje, neexistuje
+  (tři prsty: iOS kopírovat/vrátit, Android snímek obrazovky). Poloha „kurzoru“ = poslední dotyk mimo tlačítko.
+- **Pípnutí** jako značka v hlasovce: snímek 1 800 → 2 600 Hz (2 × 70 ms, rozestup 0,1 s), začátek 1 200, 1 200, 2 600,
+  konec 2 600 → 1 200. Tóny pod 4 kHz přežijí Opus z WhatsAppu (16 kHz). Ondřej potvrdil: bez sluchátek, nahlas.
+- **Párování**: každá dvojice pípnutí × snímek je kandidát posunu; vybere se posun s nejvíc shodami (±0,15 s jedna k jedné),
+  zpřesní mediánem. Pak dostanou čas v hlasovce všechny snímky v jejím rozsahu, i ty s neslyšným pípnutím. Hodiny telefonu
+  a počítače se nemusí shodovat. Měření (umělá relace, řeč a hudba aplikace přes pípnutí, Opus 24 kbit/s, ozvěna):
+  14/14 snímků správně, chyba 18–31 ms; nalezeno 10 ze 14 pípnutí. Mez zkoušky 50 ms.
+- **Hledání tónu**: úzký vrchol spektra (±24 Hz) nad mediánem okolí (120–450 Hz vedle), práh 8, okno 64 ms. První verze
+  (podíl celkové energie pásma 300–4 000 Hz) nenašla pod řečí nic.
+- **Název** podle Ondřeje + pořadí v relaci a kódy systému a zařízení (`ScrnSht-RRRR-MM-DD_HH-MM-SSa_NNN_APP_s-z.png`);
+  místní čas, `a` vždy. Kurzor do názvu ne (dlouhé) – je v metadatech a dokreslený terčíkem.
+- **Metadata dvakrát**: JSON vedle snímku (čte AI) a iTXt uvnitř PNG (UTF-8, přežije přejmenování; tEXt neumí češtinu).
+- **Relace = podsložka** `AppScrnShts/<RRRR-MM-DD_HH-MM_APP>/` (vlastní výklad zadání „ukládat do AppScrnShts“: jedna relace
+  = jedna složka = jeden zip).
+- **Zachycení**: přednostně přesný obraz karty (`getDisplayMedia`, `preferCurrentTab`, jednou za relaci „Sdílet“), jinak
+  složení z obsahu stránky (plátna včetně WebGL ve stejném snímku po vykreslení, obrázky, pozadí, okraje, text po slovech).
+  `html2canvas` a podobné knihovny ne (velké, cizí kód).
+- **Ukládání**: Chrome a Edge na počítači do vybrané složky (File System Access, úchyt uložený v IndexedDB, příště „Povolit“);
+  jinde do IndexedDB a na konci zip bez komprese (PNG už komprimované je). Sdílení zipu až druhým klepnutím (prohlížeč
+  dovolí sdílet jen přímo z klepnutí).
+- **Souhlasy na začátku**: úvodní panel s tlačítky Složka / Obraz karty / Monitory / Začít – prohlížeč každé povolení chce
+  z klepnutí, nejde je spojit do jednoho. Ondřej tak nemusí nic hledat v nastavení Chromu.
+- **Jeden soubor, klasický skript + CommonJS**: Ondřejovy hry běží často ze souboru na disku, kde Chrome moduly (`type="module"`)
+  nepustí. Do projektů se kopíruje soubor s číslem verze; git submodul ne (proxy, sestavení do jednoho HTML).
+- **„Install as app“ zatím ne**: desktopová aplikace z artefaktu by uměla globální zkratku (na Windows jen Ctrl+Shift nebo
+  Alt+Shift + klávesa) a zápis na disk, ale chce přihlášení ke Claude a internet. Ondřej: „téma nechme být“.

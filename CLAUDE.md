@@ -1,0 +1,38 @@
+# CLAUDE.md – instrukce pro AI
+
+**Screenshoter**: snímky obrazovky s metadaty a pípnutím pro testovací relace Ondřeje Kaplana (vibe-coding). Česky,
+tyká se, oslovení „Ondro“, AI vystupuje jako „Kristína“. Uživatelská dokumentace a kontrolní seznam relace: `README.md`.
+Proč je co tak: `DECISIONS.md`. První a hlavní uživatel: repo `SlunecniSoustava2026` (kopie v `src/vendor/screenshoter.js`).
+
+## Soubory
+- `screenshoter.js` – celý nástroj (klasický skript i CommonJS; bez knihoven, bez sítě). Verze v hlavičce a v `VERSION`.
+- `demo/index.html` – ukázka (WebGL + 2D vrstva + okno), na ní běží zkoušky.
+- `tools/zpracuj_relaci.py` – zip relace + hlasovky → `RELACE.md`, náhledy, mřížky, přepis (faster-whisper).
+- `tools/test/` – `t_screenshoter.mjs` (Chromium bez displeje), `t_karta.mjs` (Chrome pod `xvfb-run`), `t_zpracovani.py` (umělá relace).
+
+## Pravidla
+1. Commituj často (kontejner se umí restartovat). Commit končí řádky `Co-Authored-By` a `Claude-Session` podle pokynu sešny.
+   Odesílej `git -c push.negotiate=true push -q origin <větev>`; do 1.0 se pracuje na `main`.
+2. Změna `screenshoter.js` = nové číslo verze (hlavička, `VERSION`, `README.md`) a zápis do `DECISIONS.md`. Projekty mají kopii;
+   do projektu se nová verze nese vědomě (zkopírovat soubor, spustit zkoušky projektu).
+3. Všechny tři zkoušky musí projít. Meze zkoušek se odvozují z měření (ne z odhadu) a v `DECISIONS.md` je napsané z čeho.
+4. Nic nenačítat z cizích serverů; žádné knihovny ve `screenshoter.js`.
+5. Rozhraní a texty česky; drobné, nesmí překážet aplikaci (stínový DOM, `z-index` nahoře, vlastní prvky se do snímku nedostanou).
+
+## Zpracování relace od Ondřeje
+1. Zip(y) z uploads zkopíruj do pracovní složky; `python3 -I tools/zpracuj_relaci.py <zipy> --out /tmp/relace --napoveda "<témata>"`.
+   Přepis běží dlouho – pouštěj na pozadí a mezitím čti `mrizky/` a `RELACE.md` bez řeči (`--prepis none` je hotové za pár sekund).
+2. Čti mřížky (12 snímků na list) místo jednotlivých PNG; detail až u snímků, o kterých Ondřej mluví.
+3. Z relace vyrob úkoly do `TODO.md` projektu s čísly `Z-MMDD-NNN` (NNN = pořadí snímku) a do `zpetna-vazba/RRRR-MM-DD/`
+   v repu projektu dej `RELACE.md` a náhledy (plné PNG do repa ne).
+4. Nejisté přepisy (zkomoleniny) označ a rozhodni podle snímku a stavu aplikace; viz skill `prepis-hlasove-zpravy`.
+
+## Pasti
+- OPFS a IndexedDB ze `file://` v Chromiu bez displeje hlásí SecurityError → zkoušky servírují ukázku přes vlastní http server.
+- `getDisplayMedia` v Chromiu bez displeje „Not supported“; skutečný Chrome pod `xvfb-run` s `--auto-accept-this-tab-capture` jde.
+- Záznam karty má zpoždění: po skrytí tlačítka čekat na snímek s `captureTime` o > 120 ms později, jinak je 📷 ve snímku.
+- WebGL bez `preserveDrawingBuffer` se dá přečíst jen ve stejném snímku po vykreslení: skládání běží v `requestAnimationFrame`
+  a aplikace, která v klidu nekreslí, musí dodat `vykresli`.
+- `waitForFunction(n === 1)` nestačí – soubory se teprve zapisují; čekej `Screenshoter.hotovo()`.
+- Pípnutí přes řeč: hledá se úzký vrchol spektra nad okolím (ne podíl celkové energie). Čas se zpřesňuje středem plató.
+  V umělé zkoušce se najde ~70 % pípnutí; zbytek snímků se spáruje posunem (`audio.pipnuti: false`).
