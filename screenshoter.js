@@ -1,5 +1,5 @@
 /*
- * Screenshoter 0.1.1 – snímky obrazovky s metadaty pro testování webových aplikací (vibe-coding).
+ * Screenshoter 0.2.0 – snímky obrazovky s metadaty pro testování webových aplikací (vibe-coding).
  * Repo: https://github.com/OndrejKaplan-DRM/Screenshoter
  *
  * Jeden soubor bez knihoven. Vložíš ho jako obyčejný <script> (funguje i ze souboru na disku)
@@ -19,7 +19,7 @@
  */
 (function (root) {
   'use strict';
-  const VERSION = '0.1.1';
+  const VERSION = '0.2.0';
   const DB = 'screenshoter',
     ST = 'soubory',
     NS = 'nastaveni',
@@ -61,6 +61,7 @@
     busy: Promise.resolve(),
   };
   const P = { x: null, y: null, t: 0, typ: null };
+  const TAU = 2 * Math.PI;
 
   const pad = (n, k = 2) => String(n).padStart(k, '0');
   const now = () => (S.o._now ? S.o._now() : new Date());
@@ -625,7 +626,7 @@
       g.strokeStyle = col;
       g.lineWidth = w;
       g.beginPath();
-      g.arc(x, y, r, 0, 6.2832);
+      g.arc(x, y, r, 0, TAU);
       g.moveTo(x - r * 1.7, y);
       g.lineTo(x - r * 0.45, y);
       g.moveTo(x + r * 0.45, y);
@@ -638,7 +639,7 @@
     }
     g.fillStyle = '#ff3b30';
     g.beginPath();
-    g.arc(x, y, 2.2 * k, 0, 6.2832);
+    g.arc(x, y, 2.2 * k, 0, TAU);
     g.fill();
     g.restore();
   }
@@ -780,6 +781,55 @@
     });
     return p;
   }
+  /* metadata snímku: totéž jde do JSON vedle snímku i do iTXt uvnitř PNG */
+  function metaFor({ stem, poradi, zdroj, d, t, tp, stav, kurzor, pod, cap }) {
+    const dev = deviceClass();
+    return {
+      screenshoter: VERSION,
+      soubor: stem + '.png',
+      poradi,
+      relace: S.id,
+      zdroj,
+      cas: isoLocal(d),
+      cas_utc: d.toISOString(),
+      od_startu_s: rel(t),
+      pip_od_startu_s: tp ? rel(tp) : null,
+      aplikace: {
+        kod: S.o.app,
+        nazev: S.o.nazev || document.title,
+        verze: S.o.verze,
+        adresa: location.href.split('#')[0],
+        stav,
+      },
+      zarizeni: Object.assign(
+        {
+          os: S.os.n,
+          os_kod: S.os.k,
+          os_verze: S.os.verze,
+          model: S.os.model,
+          prohlizec: S.os.prohlizec,
+          trida: dev.n,
+          trida_kod: dev.k,
+          dotykovy_body: navigator.maxTouchPoints,
+          jazyk: navigator.language,
+          ua: navigator.userAgent,
+        },
+        screens()
+      ),
+      kurzor: Object.assign(kurzor, { pod }),
+      zachyceni: {
+        rezim: cap.rezim,
+        sirka: cap.canvas.width,
+        vyska: cap.canvas.height,
+        meritko: +cap.k.toFixed(3),
+        vynechano: cap.vynechano,
+        poznamka:
+          cap.rezim === 'slozeni'
+            ? 'obraz složený z obsahu stránky: bez stínů, přechodů barev, SVG a pseudo-prvků'
+            : undefined,
+      },
+    };
+  }
   async function doShot(zdroj, t, tp, d) {
     if (!S.on) return null;
     const poradi = ++S.n,
@@ -806,52 +856,7 @@
       uiHidden(false);
     }
     if (kurzor.x != null && !kurzor.zamceny && S.o.terc !== false) drawMarker(cap.canvas, kurzor.x * cap.k, kurzor.y * cap.k, cap.k);
-    const dev = deviceClass(),
-      meta = {
-        screenshoter: VERSION,
-        soubor: stem + '.png',
-        poradi,
-        relace: S.id,
-        zdroj,
-        cas: isoLocal(d),
-        cas_utc: d.toISOString(),
-        od_startu_s: rel(t),
-        pip_od_startu_s: tp ? rel(tp) : null,
-        aplikace: {
-          kod: S.o.app,
-          nazev: S.o.nazev || document.title,
-          verze: S.o.verze,
-          adresa: location.href.split('#')[0],
-          stav,
-        },
-        zarizeni: Object.assign(
-          {
-            os: S.os.n,
-            os_kod: S.os.k,
-            os_verze: S.os.verze,
-            model: S.os.model,
-            prohlizec: S.os.prohlizec,
-            trida: dev.n,
-            trida_kod: dev.k,
-            dotykovy_body: navigator.maxTouchPoints,
-            jazyk: navigator.language,
-            ua: navigator.userAgent,
-          },
-          screens()
-        ),
-        kurzor: Object.assign(kurzor, { pod }),
-        zachyceni: {
-          rezim: cap.rezim,
-          sirka: cap.canvas.width,
-          vyska: cap.canvas.height,
-          meritko: +cap.k.toFixed(3),
-          vynechano: cap.vynechano,
-          poznamka:
-            cap.rezim === 'slozeni'
-              ? 'obraz složený z obsahu stránky: bez stínů, přechodů barev, SVG a pseudo-prvků'
-              : undefined,
-        },
-      };
+    const meta = metaFor({ stem, poradi, zdroj, d, t, tp, stav, kurzor, pod, cap });
     const png = await toPNG(cap.canvas, meta),
       kam = await put(stem + '.png', png);
     await put(stem + '.json', new Blob([JSON.stringify(meta, null, 1)], { type: 'application/json' }));
@@ -997,7 +1002,7 @@ ${dirOK ? row('složka', S.dir ? '' : S.savedName ? `Povolit ${S.savedName}/AppS
 ${tabOK ? row('přesný obraz karty (nepovinné)', S.stream ? '' : 'Povolit', 'tab', S.stream ? '✓ zapnuto' : 'vypnuto: obraz se skládá', !!S.stream) : ''}
 ${scrOK ? row('monitory (nepovinné)', S.scr ? '' : 'Zjistit', 'scr', S.scr ? `✓ ${S.scr.screens.length}` : '', !!S.scr) : ''}
 <div class="r">${S.on ? '<button data-a="snimek">📷 Snímek</button>' : ''}${S.on || S.konec ? `<button data-a="zip">🗜 Zabalit relaci</button>${S.zip ? '<button class="g" data-a="share">📤 Sdílet / stáhnout zip</button>' : ''}` : ''}${S.on ? '' : `<button class="${S.konec ? '' : 'g'}" data-a="start">▶ ${S.konec ? 'Nová relace' : 'Začít nahrávat'}</button>`}</div>
-<div class="r">${S.on ? '<button data-a="stop">⏹ Ukončit relaci</button>' : ''}<button data-a="pip">${S.pip ? '🔊 Pípání zapnuto' : '🔇 Pípání vypnuto'}</button><button data-a="close">Zavřít</button></div>
+<div class="r">${S.on ? '<button data-a="stop">⏹ Ukončit relaci</button>' : ''}<button data-a="pip">${S.pip ? '🔊 Pípání zapnuto' : '🔇 Pípání vypnuto'}</button><button data-a="close">Zavřít</button><button data-a="off" title="Ukončí relaci a schová 📷; soubory zůstanou">⏻ Vypnout</button></div>
 <p class="m">Tlačítko 📷 jde přetáhnout; podržením otevřeš tuto nabídku.</p>`;
     p.onclick = async (e) => {
       const a = e.target.dataset && e.target.dataset.a;
@@ -1025,12 +1030,23 @@ ${scrOK ? row('monitory (nepovinné)', S.scr ? '' : 'Zjistit', 'scr', S.scr ? `�
         } else if (a === 'stop') await stop();
         else if (a === 'pip') S.pip = !S.pip;
         else if (a === 'close') return togglePanel();
+        else if (a === 'off') return vypni();
       } catch (er) {
         if (er && er.name === 'AbortError') toast('Zrušeno.');
         else toast('⚠ ' + (er && er.message), 6000);
       }
       renderPanel();
     };
+  }
+
+  /* ---------- vlastní prostředky: co start() zapne, to vypni() uklidí ---------- */
+  const owned = [];
+  function on(target, type, fn, opts) {
+    target.addEventListener(type, fn, opts);
+    owned.push(() => target.removeEventListener(type, fn, opts));
+  }
+  function disposeAll() {
+    while (owned.length) owned.pop()();
   }
 
   /* ---------- start a konec ---------- */
@@ -1041,14 +1057,14 @@ ${scrOK ? row('monitory (nepovinné)', S.scr ? '' : 'Zjistit', 'scr', S.scr ? `�
   function wire() {
     if (wired) return;
     wired = true;
-    addEventListener('pointermove', onPointer, { capture: true, passive: true });
-    addEventListener('pointerdown', onPointer, { capture: true, passive: true });
-    addEventListener('keydown', onKeyDown, true);
-    addEventListener('keyup', onKeyUp, true);
-    addEventListener('blur', () => (armed = 0));
-    addEventListener('wheel', () => (armed = 0), { capture: true, passive: true }); /* Ctrl+kolečko = zoom, ne snímek */
-    addEventListener('resize', () => ui && placeBtn());
-    addEventListener('pagehide', () => S.on && logEv({ typ: 'zavreni-stranky' }, true) && writeLog());
+    on(root, 'pointermove', onPointer, { capture: true, passive: true });
+    on(root, 'pointerdown', onPointer, { capture: true, passive: true });
+    on(root, 'keydown', onKeyDown, true);
+    on(root, 'keyup', onKeyUp, true);
+    on(root, 'blur', () => (armed = 0));
+    on(root, 'wheel', () => (armed = 0), { capture: true, passive: true }); /* Ctrl+kolečko = zoom, ne snímek */
+    on(root, 'resize', () => ui && placeBtn());
+    on(root, 'pagehide', () => S.on && logEv({ typ: 'zavreni-stranky' }, true) && writeLog());
   }
   /* start(): připraví vše a ukáže úvodní panel; nahrávat se začne tlačítkem Začít (to odemkne i zvuk)
      nebo hned, když je opts.hned === true (zkoušky, aplikace s vlastním tlačítkem) */
@@ -1119,9 +1135,31 @@ ${scrOK ? row('monitory (nepovinné)', S.scr ? '' : 'Zjistit', 'scr', S.scr ? `�
     toast(`⏹ Relace ${S.id} ukončena (${S.n} snímků). Teď klepni na 📷 → 🗜 Zabalit relaci.`, 8000);
   }
 
+  /* vypni(): ukončí relaci (běží-li), odpojí posluchače, odstraní tlačítko a panel, zastaví záznam karty a zvuk.
+     Soubory relace zůstanou (složka nebo paměť prohlížeče); další start() je v panelu nabídne k zabalení. */
+  async function vypni() {
+    if (S.on) await stop();
+    await S.busy;
+    disposeAll();
+    wired = false;
+    armed = 0;
+    if (S.stream) S.stream.getTracks().forEach((t) => t.stop());
+    S.stream = null;
+    if (S.ac) {
+      const a = S.ac;
+      S.ac = null;
+      setTimeout(() => a.close().catch(() => {}), 400); /* dohrát tón konce relace */
+    }
+    clearTimeout(tTimer);
+    if (ui) ui.host.remove();
+    ui = null;
+    if (S.o.poVypnuti) S.o.poVypnuti();
+  }
+
   const api = {
     VERSION,
     start,
+    vypni,
     begin,
     stop,
     shot,
@@ -1138,6 +1176,7 @@ ${scrOK ? row('monitory (nepovinné)', S.scr ? '' : 'Zjistit', 'scr', S.scr ? `�
     enableScreens,
     panel: togglePanel,
     state: () => ({
+      zapnuto: wired /* tlačítko a klávesa jsou aktivní (popisek položky menu „Zapnout / Vypnout“) */,
       on: S.on,
       id: S.id,
       n: S.n,

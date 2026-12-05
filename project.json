@@ -1,0 +1,32 @@
+{
+  "name": "Screenshoter",
+  "id": "screenshoter",
+  "stage": "S2",
+  "author": "Ondřej Kaplan",
+  "repo": "https://github.com/OndrejKaplan-DRM/Screenshoter",
+  "distribution": "private",
+  "ai": {
+    "tools": [
+      "Claude"
+    ],
+    "models": [
+      "Claude Opus 5.5"
+    ],
+    "tokens": "neznámé"
+  },
+  "env": {
+    "node": "22",
+    "python": "3.13",
+    "playwright": "1.63",
+    "chrome": "skutečný Chrome pro t_karta (xvfb-run)"
+  },
+  "profiles": {},
+  "budgets": {},
+  "std": {
+    "stage": "S2",
+    "std_version": "1.1.0",
+    "changelog": "DECISIONS.md"
+  },
+  "version": "0.2.0",
+  "description": "Snímky obrazovky s metadaty a pípnutím pro komentované testovací relace webových aplikací"
+}

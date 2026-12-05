@@ -1,5 +1,21 @@
 # DECISIONS.md – deník rozhodnutí
 
+## 2026-12-05 noc · verze 0.2.0 (zapínání z menu aplikace + standardy S2)
+
+- **`vypni()`** (Ondřej: v S200 bude položka menu „zapnout Screenshoter“): ukončí relaci, odpojí posluchače okna, odstraní 📷
+  a panel, zastaví záznam karty a zavře AudioContext; soubory zůstanou a další `start()` nabídne starou relaci k zabalení.
+  V panelu tlačítko **⏻ Vypnout**, volba `poVypnuti`, `state().zapnuto` pro popisek položky menu. Posluchače přes `on()` /
+  `disposeAll()` (vzor std-core). Bez toho by každé zapnutí přidalo 8 posluchačů a jeden stisk by dal několik snímků.
+  Zkouška cyklu (`t_screenshoter` část 5): 10× zapnout → snímek → vypnout, posluchače okna 14 → 14, každý stisk 1 snímek.
+- **`tools/build.py`**: ukázka na flashku jedním příkazem (`dist/`, neverzuje se), kontrola verze na 5 místech
+  (hlavička, `VERSION` v kódu, soubor `VERSION`, README, `project.json`), `--kopie` = přesná kopie do projektu.
+- **Standardy (sw-standardy 1.1, etapa S2)**: `project.json`, `.std/` (deník, výjimky, atestace). Etapa S2: vlastní repo,
+  3 sešny, 3 sady zkoušek, používá ho jiný projekt. Výjimky do 2027-06-05 pro standardy her a aplikací s vykreslovací
+  smyčkou (E1, E3, F1–F5, H2, D4, D5, G4) a pro délku souboru (B1, jeden soubor záměrně). Záznam verzí = tento soubor
+  (`std.changelog`). Licenci (H1) určí Ondřej.
+- Metadata snímku ve vlastní funkci `metaFor()` (`doShot` měl 89 ř.); π přes `TAU`.
+- Práce od teď na větvi `standardy`, do `main` jen se souhlasem Ondřeje (0.1.1 šla na `main` ještě podle dřívějšího pravidla).
+
 ## 2026-12-05 večer · verze 0.1.1 (revize před první skutečnou relací)
 
 Chyby 0.1.0 nalezené čtením kódu a potvrzené zkouškou (`t_screenshoter` část 4; na 0.1.0 selže 5 kontrol):

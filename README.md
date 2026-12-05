@@ -4,7 +4,7 @@ Snímky obrazovky s metadaty pro testování webových aplikací při vibe-codin
 zprávy a jednou klávesou děláš snímky. Každý snímek pípne, takže se dá v hlasovce najít a spárovat s tím, co jsi
 k němu říkal. AI pak ke každému snímku ví, co aplikace ukazovala, co bylo pod kurzorem a co jsi k tomu řekl.
 
-Verze **0.1.1** (5. 12. 2026). Jeden soubor [`screenshoter.js`](screenshoter.js) bez knihoven, funguje i ze souboru na disku.
+Verze **0.2.0** (5. 12. 2026). Jeden soubor [`screenshoter.js`](screenshoter.js) bez knihoven, funguje i ze souboru na disku.
 Ladí se na [Sluneční soustavě 200](https://github.com/OndrejKaplan-DRM/SlunecniSoustava2026).
 
 ## Testovací relace – kontrolní seznam
@@ -66,12 +66,28 @@ Pípnutí: snímek 1 800 Hz a po 0,1 s 2 600 Hz (2 × 70 ms), začátek relace 1
 </script>
 ```
 
+### Zapnout a vypnout z menu aplikace (od 0.2.0)
+
+```js
+// položka menu: popisek podle Screenshoter.state().zapnuto → „📷 Vypnout Screenshoter“ / „📷 Zapnout Screenshoter“
+function prepniScreenshoter() {
+  if (window.Screenshoter.state().zapnuto) return Screenshoter.vypni();
+  Screenshoter.start({ app: 'S200', nazev: 'Sluneční soustava 200', verze: '2.5', stav, pod, vykresli,
+                       poVypnuti: () => obnovMenu() });   // ⏻ Vypnout v panelu Screenshoteru
+}
+```
+
+`start()` ukáže panel se souhlasy (složka, obraz karty, monitory) a **▶ Začít nahrávat**. `vypni()` ukončí běžící relaci,
+odpojí všechny posluchače, odstraní 📷 a panel, zastaví záznam karty a zvuk; soubory zůstanou a další `start()` nabídne
+dřívější relaci k zabalení. Zapnutí a vypnutí jde opakovat bez hromadění posluchačů (zkouška cyklu v `t_screenshoter`).
+
 Bundler (esbuild): `import './vendor/screenshoter.js'` a pak `window.Screenshoter`. Do projektu se kopíruje celý soubor
 (číslo verze je v hlavičce). Prvkům, které mají ve snímku dávat smysl, stačí přidat `data-co="…"`.
 
 Další volby: `zarizeni: () => ({k: 't', n: 'tablet'})` (vlastní rozpoznání), `klavesa: 'ControlRight'`, `tlacitko: false | 'dotyk'`,
-`hlasitost: 0.5`, `terc: false`, `zachyt: async () => canvas`, `hned: true` (bez úvodního panelu), `ui: false`.
-API: `shot()`, `hotovo()`, `log(typ, data)`, `stop()`, `packZip()`, `shareZip()`, `files()`, `state()`, `panel()`.
+`hlasitost: 0.5`, `terc: false`, `zachyt: async () => canvas`, `hned: true` (bez úvodního panelu), `ui: false`,
+`poSnimku: (meta) => …`, `poVypnuti: () => …`.
+API: `start()`, `vypni()`, `shot()`, `hotovo()`, `log(typ, data)`, `stop()`, `packZip()`, `shareZip()`, `files()`, `state()`, `panel()`.
 
 ## Zpracování relace (pro AI)
 
@@ -87,6 +103,13 @@ Výstup: `RELACE.md` (přehled a ke každému snímku stav, pod kurzorem a řeč
 Do repa projektu jde jen `RELACE.md` a náhledy (`tools/zpetna_vazba.py uloz`); velikost hlídá `tools/zpetna_vazba.py prehled`
 (limit 15 MB, 600 souborů, náhledy 3 posledních relací) a staré náhledy maže `uklid --ano` – jen se souhlasem.
 
+## Build
+
+```sh
+python3 -I tools/build.py                                   # kontrola verze + dist/Screenshoter_<verze>_ukazka.html
+python3 -I tools/build.py --kopie ../S200/src/vendor/screenshoter.js   # navíc přesná kopie do projektu
+```
+
 ## Zkoušky
 
 ```sh
@@ -95,7 +118,7 @@ xvfb-run -a node tools/test/t_karta.mjs /tmp/tk       # skutečný Chrome: přes
 python3 -I tools/test/t_zpracovani.py /tmp/tzp        # umělá relace a dvě hlasovky (Opus, řeč, hudba): párování < 50 ms
 ```
 
-## Omezení (0.1.1)
+## Omezení (0.2.0)
 
 - Výběr složky a přesný obraz karty umí jen Chrome a Edge na počítači. Firefox, Safari a telefony ukládají do paměti
   prohlížeče a na konci se relace zabalí do zipu (stáhnout nebo sdílet).

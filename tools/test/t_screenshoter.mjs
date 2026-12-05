@@ -248,6 +248,60 @@ try {
   check('Nová relace: nové id, číslování od 1, vlastní soubory', st2.s.id !== id1 && st2.s.n === 1 && st2.png.length === 1 && /_001_DEMO_/.test(st2.png[0]), `${id1} → ${st2.s.id}, ${st2.png.join(' ')}`);
   check('část 4 bez chyb stránky', err4.length === 0, err4.join(' | '));
   await p4.close();
+
+  /* 5) zkouška cyklu (standard D2): zapnout → snímek → vypnout × N z menu aplikace; posluchače okna se nesmí hromadit */
+  const cycleTest = async (N) => {
+    const p5 = await browser.newPage({ viewport: { width: 1000, height: 640 } });
+    const err5 = [];
+    p5.on('pageerror', (e) => err5.push(e.message));
+    await p5.goto(URL0 + '?hned');
+    await p5.waitForFunction(() => window.Screenshoter && Screenshoter.state().on);
+    const cdp = await p5.context().newCDPSession(p5);
+    const posluchacu = async () => {
+      const { result } = await cdp.send('Runtime.evaluate', { expression: 'window' });
+      return (await cdp.send('DOMDebugger.getEventListeners', { objectId: result.objectId })).listeners.length;
+    };
+    const zapnuto = await posluchacu();
+    await p5.evaluate(() => {
+      window.__vypnuto = 0;
+      return Screenshoter.vypni();
+    });
+    const zaklad = await posluchacu();
+    const stisky = [];
+    for (let i = 0; i < N; i++) {
+      await p5.evaluate(() => Screenshoter.start({ hned: true, poVypnuti: () => window.__vypnuto++ }));
+      await p5.mouse.move(300 + i, 300);
+      const a = await p5.evaluate(() => Screenshoter.state().n);
+      await p5.keyboard.press('ControlRight');
+      await p5.waitForTimeout(150);
+      stisky.push((await p5.evaluate(async () => (await Screenshoter.hotovo(), Screenshoter.state().n))) - a);
+      await p5.evaluate(() => Screenshoter.vypni());
+    }
+    const konec = await posluchacu();
+    const st = await p5.evaluate(() => ({
+      host: !!document.getElementById('screenshoter-ui'),
+      s: Screenshoter.state(),
+      vypnuto: window.__vypnuto,
+    }));
+    /* ⏻ Vypnout v panelu */
+    await p5.evaluate(() => Screenshoter.start({ hned: true }));
+    await p5.evaluate(() => Screenshoter.panel(true));
+    await p5.evaluate(() => document.getElementById('screenshoter-ui').shadowRoot.querySelector('.p button[data-a="off"]').click());
+    await p5.waitForFunction(() => !Screenshoter.state().zapnuto);
+    const poTlacitku = await posluchacu();
+    await p5.close();
+    return { N, zapnuto, zaklad, konec, poTlacitku, stisky, st, err5 };
+  };
+  const cy = await cycleTest(10);
+  const rust = cy.zaklad ? (100 * (cy.konec - cy.zaklad)) / cy.zaklad : 0;
+  check('vypni() odpojí posluchače okna', cy.zapnuto - cy.zaklad >= 8, `zapnuto ${cy.zapnuto}, vypnuto ${cy.zaklad}`);
+  check(`cyklus ${cy.N}× zapnout/vypnout: posluchačů okna navíc 0`, cy.konec === cy.zaklad && cy.poTlacitku === cy.zaklad,
+    `před ${cy.zaklad}, po ${cy.konec}, po ⏻ ${cy.poTlacitku}, růst ${rust.toFixed(1)} %`);
+  check('v každém cyklu jeden stisk = právě jeden snímek', cy.stisky.every((x) => x === 1), cy.stisky.join(','));
+  check('po vypni(): bez 📷 v DOM, zapnuto = false, poVypnuti zavoláno', !cy.st.host && !cy.st.s.zapnuto && cy.st.vypnuto === cy.N,
+    JSON.stringify({ host: cy.st.host, zapnuto: cy.st.s.zapnuto, vypnuto: cy.st.vypnuto }));
+  check('cyklus bez chyb stránky', cy.err5.length === 0, cy.err5.join(' | '));
+  fs.writeFileSync(path.join(out, 'cyklus.json'), JSON.stringify({ ...cy, rust_pct: rust }, null, 1));
 } finally {
   await browser.close();
   srv.close();
