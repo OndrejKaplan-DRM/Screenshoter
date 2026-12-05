@@ -294,9 +294,9 @@ def nahledy(rel, out):
             continue
         im = Image.open(s['png']).convert('RGB')
         th = im.copy()
-        th.thumbnail((960, 960))
+        th.thumbnail((640, 640))  # do repa jdou náhledy: malé (≈ 30–60 kB), plné PNG má Ondřej u sebe
         p = nd / f"{s['poradi']:03d}.webp"
-        th.save(p, 'WEBP', quality=70, method=6)
+        th.save(p, 'WEBP', quality=60, method=6)
         s['nahled'] = p
         t = im.copy()
         t.thumbnail((480, 300))

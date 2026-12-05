@@ -2,6 +2,11 @@
 
 ## 2026-12-05 · verze 0.1.0 (zadání Ondřeje téhož dne)
 
+- **Repo nesmí bobtnat** (Ondřej, 17:24: „nechci, aby repozitáře neadekvátně bobtnaly co do megabajtů … ani co do tisíců
+  uložených souborů“): do repa projektu jen `RELACE.md` a náhledy WebP 640 px, kvalita 60 (snímek S200 ≈ 34 kB; 50 snímků
+  ≈ 2 MB). Limit `zpetna-vazba/` 15 MB a 600 souborů, náhledy jen 3 posledních relací; `tools/zpetna_vazba.py prehled`
+  hlídá, při překročení se AI zeptá a po souhlasu `uklid --ano` smaže staré náhledy (text zůstane). Plné PNG má Ondřej u sebe.
+
 - **Spoušť: samotný pravý Ctrl** (Mac: pravý Option), stisk a puštění bez jiné klávesy do 0,9 s. Ondřejovy návrhy nešly:
   PrintScreen ve Windows 11 otevírá Výstřižky (prohlížeč dostane nanejvýš puštění klávesy), Alt+Mezerník otevře nabídku okna,
   Ctrl+Mezerník přepíná jazyk klávesnice (Mac, některé vstupní metody Windows). Klávesa pod Esc má v Soustavě 200 tajné menu;

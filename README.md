@@ -82,6 +82,9 @@ Výstup: `RELACE.md` (přehled a ke každému snímku stav, pod kurzorem a řeč
 `mrizky/*.jpg` (12 náhledů na list), `prepis/*.txt`, `relace.json`. Přepis je pomalý (12 min hlasovky ≈ 8–10 min modelem
 `medium` na 2 jádrech); hotové přepisy se ukládají a znovu nepočítají. `--prepis none` přepis vynechá.
 
+Do repa projektu jde jen `RELACE.md` a náhledy (`tools/zpetna_vazba.py uloz`); velikost hlídá `tools/zpetna_vazba.py prehled`
+(limit 15 MB, 600 souborů, náhledy 3 posledních relací) a staré náhledy maže `uklid --ano` – jen se souhlasem.
+
 ## Zkoušky
 
 ```sh

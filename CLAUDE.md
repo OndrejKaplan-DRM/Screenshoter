@@ -23,9 +23,19 @@ Proč je co tak: `DECISIONS.md`. První a hlavní uživatel: repo `SlunecniSoust
 1. Zip(y) z uploads zkopíruj do pracovní složky; `python3 -I tools/zpracuj_relaci.py <zipy> --out /tmp/relace --napoveda "<témata>"`.
    Přepis běží dlouho – pouštěj na pozadí a mezitím čti `mrizky/` a `RELACE.md` bez řeči (`--prepis none` je hotové za pár sekund).
 2. Čti mřížky (12 snímků na list) místo jednotlivých PNG; detail až u snímků, o kterých Ondřej mluví.
-3. Z relace vyrob úkoly do `TODO.md` projektu s čísly `Z-MMDD-NNN` (NNN = pořadí snímku) a do `zpetna-vazba/RRRR-MM-DD/`
-   v repu projektu dej `RELACE.md` a náhledy (plné PNG do repa ne).
-4. Nejisté přepisy (zkomoleniny) označ a rozhodni podle snímku a stavu aplikace; viz skill `prepis-hlasove-zpravy`.
+3. Z relace vyrob úkoly do `TODO.md` projektu s čísly `Z-MMDD-NNN` (NNN = pořadí snímku) a do repa projektu ulož jen
+   `RELACE.md` a náhledy: `python3 -I tools/zpetna_vazba.py uloz /tmp/relace <repo>/zpetna-vazba/RRRR-MM-DD` (plné PNG ani mřížky ne).
+4. **Hlídání velikosti (Ondřej 2026-12-05: repo nesmí bobtnat megabajty ani tisíci souborů):** po každém uložení spusť
+   `python3 -I tools/zpetna_vazba.py prehled <repo>/zpetna-vazba`. Limit 15 MB, 600 souborů, náhledy jen 3 posledních relací.
+   Když vypíše „⚠ ZEPTEJ SE ONDŘEJE“, zeptej se ho (jednou za relaci, rychlou otázkou ano/ne), zda smazat náhledy starších relací;
+   po „ano“ `uklid … --ano` (RELACE.md zůstanou, odkazy na obrázky se nahradí poznámkou). Bez souhlasu nemazat.
+5. Nejisté přepisy (zkomoleniny) označ a rozhodni podle snímku a stavu aplikace; viz skill `prepis-hlasove-zpravy`.
+
+## Otevřené (0.1.0)
+- [ ] První skutečná relace na T460 (Windows 11, Chrome) a na telefonu/tabletu (Android, iPhone/iPad): pípnutí slyšet v hlasovce,
+      výběr složky, „Sdílet kartu“, sdílení zipu z telefonu.
+- [ ] Skill `screenshoter` (krátký, odkaz na repo) navrhnout po první skutečné relaci.
+- [ ] Složený obraz: SVG, `::before`/`::after`, přechody barev a stíny chybí (zatím stačí).
 
 ## Pasti
 - OPFS a IndexedDB ze `file://` v Chromiu bez displeje hlásí SecurityError → zkoušky servírují ukázku přes vlastní http server.

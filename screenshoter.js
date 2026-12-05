@@ -257,10 +257,27 @@
     const keys = (await tx(ST, 'readonly', (s) => s.getAllKeys())) || [];
     return keys.filter((k) => k.startsWith(S.id + '/'));
   }
+  /* soubor ze složky přečíst hned (záznam relace se mezitím může přepsat → NotReadableError: zkusit znovu) */
+  async function readDirFile(h) {
+    for (let i = 0; ; i++) {
+      try {
+        const f = await h.getFile();
+        return new Blob([await f.arrayBuffer()], { type: f.type });
+      } catch (e) {
+        if (e && e.name === 'NotFoundError') return null; /* dočasný soubor zápisu (.crswap) mezitím zmizel */
+        if (i >= 4) throw e;
+        await new Promise((r) => setTimeout(r, 120));
+      }
+    }
+  }
   async function listFiles() {
     const out = [];
     if (S.dir) {
-      for await (const [name, h] of S.dir.entries()) if (h.kind === 'file') out.push({ name, blob: await h.getFile() });
+      for await (const [name, h] of S.dir.entries()) {
+        if (h.kind !== 'file' || name.endsWith('.crswap')) continue; /* Chrome si při zápisu dělá dočasnou kopii */
+        const blob = await readDirFile(h);
+        if (blob) out.push({ name, blob });
+      }
     }
     for (const k of await memKeys()) {
       const name = k.slice(S.id.length + 1);
