@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Screenshoter – ukázka</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #0b0f1a;
+        color: #e8ecf5;
+        font: 15px/1.4 system-ui, sans-serif;
+        overflow: hidden;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #panel {
+        position: fixed;
+        left: 24px;
+        top: 24px;
+        width: 320px;
+        background: rgba(30, 40, 66, 0.92);
+        border: 1px solid #4b5f8f;
+        border-radius: 10px;
+        padding: 12px 14px;
+        z-index: 5;
+      }
+      #panel h2 {
+        margin: 0 0 6px;
+        font-size: 18px;
+      }
+      #panel button,
+      #panel input {
+        font: inherit;
+        margin-top: 6px;
+      }
+      #zona {
+        position: fixed;
+        right: 120px;
+        bottom: 90px;
+        width: 180px;
+        height: 110px;
+        border: 2px dashed #ffd666;
+        border-radius: 8px;
+        z-index: 4;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="gl"></canvas>
+    <canvas id="ov"></canvas>
+    <div id="panel">
+      <h2>Ukázkové okno</h2>
+      <p>Pod tímhle textem je WebGL plátno a 2D vrstva. Snímek: samotný pravý Ctrl nebo tlačítko 📷.</p>
+      <input id="pole" value="Text v poli" />
+      <button id="tab" type="button">Povolit obraz karty</button>
+    </div>
+    <div id="zona" data-co="žlutá zóna (testovací)"></div>
+    <script src="../screenshoter.js"></script>
+    <script>
+      /* WebGL bez preserveDrawingBuffer: obraz jde přečíst jen ve stejném snímku po vykreslení */
+      const gl = document.getElementById('gl').getContext('webgl'),
+        ov = document.getElementById('ov'),
+        g = ov.getContext('2d');
+      let n = 0;
+      function size() {
+        for (const c of [gl.canvas, ov]) {
+          c.width = innerWidth * devicePixelRatio;
+          c.height = innerHeight * devicePixelRatio;
+        }
+      }
+      size();
+      addEventListener('resize', size);
+      function render() {
+        gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+        gl.clearColor(30 / 255, 60 / 255, 120 / 255, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        g.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+        g.clearRect(0, 0, innerWidth, innerHeight);
+        g.fillStyle = '#ffb020';
+        g.beginPath();
+        g.arc(innerWidth * 0.62 + Math.sin(n / 40) * 60, innerHeight * 0.35, 40, 0, 6.2832);
+        g.fill();
+      }
+      (function loop() {
+        n++;
+        render();
+        requestAnimationFrame(loop);
+      })();
+      document.getElementById('tab').onclick = () =>
+        Screenshoter.enableTabCapture().then(
+          (r) => (window.__tab = r),
+          (e) => (window.__tab = 'chyba: ' + e.message)
+        );
+      Screenshoter.start({
+        app: 'DEMO',
+        nazev: 'Screenshoter – ukázka',
+        verze: Screenshoter.VERSION,
+        stav: () => ({ snimek_animace: n, okna: ['Ukázkové okno'] }),
+        pod: (x, y) => ({ kvadrant: (y < innerHeight / 2 ? 'horní' : 'dolní') + ' ' + (x < innerWidth / 2 ? 'levý' : 'pravý') }),
+        vykresli: render,
+        hned: /[?&]hned/.test(location.search),
+      });
+    </script>
+  </body>
+</html>
