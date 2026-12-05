@@ -4,7 +4,7 @@ Snímky obrazovky s metadaty pro testování webových aplikací při vibe-codin
 zprávy a jednou klávesou děláš snímky. Každý snímek pípne, takže se dá v hlasovce najít a spárovat s tím, co jsi
 k němu říkal. AI pak ke každému snímku ví, co aplikace ukazovala, co bylo pod kurzorem a co jsi k tomu řekl.
 
-Verze **0.1.0** (5. 12. 2026). Jeden soubor [`screenshoter.js`](screenshoter.js) bez knihoven, funguje i ze souboru na disku.
+Verze **0.1.1** (5. 12. 2026). Jeden soubor [`screenshoter.js`](screenshoter.js) bez knihoven, funguje i ze souboru na disku.
 Ladí se na [Sluneční soustavě 200](https://github.com/OndrejKaplan-DRM/SlunecniSoustava2026).
 
 ## Testovací relace – kontrolní seznam
@@ -17,10 +17,12 @@ Ladí se na [Sluneční soustavě 200](https://github.com/OndrejKaplan-DRM/Slune
 4. Nepovinně **Zjistit monitory** (u dvou obrazovek).
 5. **Zvuk počítače nahlas** – pípnutí musí slyšet telefon.
 6. **▶ Začít nahrávat** (zazní tři tóny), pak spusť hlasovku ve WhatsAppu. Hlasovky klidně 8–12 minut, víc za sebou.
-7. **Snímek = samotný pravý Ctrl** (stisknout a pustit, nic jiného). Na Macu pravý Option. Na telefonu a tabletu tlačítko 📷.
+7. **Snímek = samotný pravý Ctrl** (stisknout a pustit do 0,9 s; myš se mezitím hýbat smí, klik nebo kolečko snímek zruší).
+   Na Macu pravý Option. Na telefonu a tabletu tlačítko 📷.
    Pípne a vlevo dole se drobně ukáže, co a kam se uložilo.
 8. Na konci: podrž 📷 (nebo na něj klikni pravým) → **⏹ Ukončit relaci** → **🗜 Zabalit relaci**.
-   Zip `relace_….zip` je ve složce `AppScrnShts`; na telefonu **📤 Sdílet** (WhatsApp, Soubory).
+   Zip `relace_….zip` je ve složce `AppScrnShts`; na telefonu **📤 Sdílet** (WhatsApp, Soubory; Chrome na Androidu zip
+   sdílet nedovolí, stáhne ho do Stažených). **▶ Nová relace** začne další relaci s vlastní složkou a číslováním.
 9. Pošli AI zip relace a hlasovky (jak jsou: `.opus`, `.ogg`, `.m4a`; klidně v jednom zipu).
 
 Tlačítko 📷 jde přetáhnout jinam (pamatuje si místo). Klávesa ani tlačítko nedělají nic jiného, aplikace je nevidí.
@@ -93,7 +95,7 @@ xvfb-run -a node tools/test/t_karta.mjs /tmp/tk       # skutečný Chrome: přes
 python3 -I tools/test/t_zpracovani.py /tmp/tzp        # umělá relace a dvě hlasovky (Opus, řeč, hudba): párování < 50 ms
 ```
 
-## Omezení (0.1.0)
+## Omezení (0.1.1)
 
 - Výběr složky a přesný obraz karty umí jen Chrome a Edge na počítači. Firefox, Safari a telefony ukládají do paměti
   prohlížeče a na konci se relace zabalí do zipu (stáhnout nebo sdílet).

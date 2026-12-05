@@ -1,5 +1,22 @@
 # DECISIONS.md – deník rozhodnutí
 
+## 2026-12-05 večer · verze 0.1.1 (revize před první skutečnou relací)
+
+Chyby 0.1.0 nalezené čtením kódu a potvrzené zkouškou (`t_screenshoter` část 4; na 0.1.0 selže 5 kontrol):
+- **Pohyb myši rušil snímek** (každý `pointermove` nuloval spoušť): stačil posun o 3 px mezi stiskem a puštěním pravého Ctrl.
+  Teď ruší jen jiná klávesa, klik (`pointerdown`) a nově **kolečko** (Ctrl+kolečko je zoom stránky, dřív udělalo snímek).
+- **Opakovaný keydown** (Windows posílá při držení klávesy po ~0,5 s `repeat`) spoušť nuloval → stisk 0,5–0,9 s nic neudělal.
+  Opakování téže klávesy se teď přeskočí; mez 0,9 s od prvního stisku platí dál.
+- **Po „Ukončit relaci“ zmizelo Zabalit i Sdílet** → na telefonu (paměť prohlížeče) nešel zip dostat ven. Panel teď po konci
+  ukazuje Zabalit, Sdílet a **▶ Nová relace**.
+- **Začít po Ukončit pokračovalo ve staré relaci** (stejné id, číslování, `t0`). Teď nová relace: nové id (v téže minutě
+  s příponou `-2`), číslování od 1, nová podsložka, nový `relace.jsonl`. Záznam karty se po ukončení nuluje (`S.stream = null`).
+- **Pípnutí až po uložení předchozího snímku**: dva rychlé stisky → druhé pípnutí o 0,3 s později (zkouška s uložením
+  zpomaleným na 250 ms). Pípnutí, čas a název se teď berou v okamžiku stisku; snímek se uloží, až na něj dojde fronta.
+  Mez zkoušky 60 ms (naměřeno 20 ms = plánovaný náběh tónu).
+- Zkoušky si Playwright najdou samy (v novém kontejneru ležel v `/opt/npm-tools/node_modules/playwright`).
+- Velikost zipu nevadí: chat claude.ai bere soubory do 500 MB (support.claude.com, ověřeno 2026-12-05); do znalostí projektu jen 30 MB.
+
 ## 2026-12-05 · verze 0.1.0 (zadání Ondřeje téhož dne)
 
 - **Repo nesmí bobtnat** (Ondřej, 17:24: „nechci, aby repozitáře neadekvátně bobtnaly co do megabajtů … ani co do tisíců

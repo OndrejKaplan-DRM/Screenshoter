@@ -1,5 +1,5 @@
 /*
- * Screenshoter 0.1.0 – snímky obrazovky s metadaty pro testování webových aplikací (vibe-coding).
+ * Screenshoter 0.1.1 – snímky obrazovky s metadaty pro testování webových aplikací (vibe-coding).
  * Repo: https://github.com/OndrejKaplan-DRM/Screenshoter
  *
  * Jeden soubor bez knihoven. Vložíš ho jako obyčejný <script> (funguje i ze souboru na disku)
@@ -19,7 +19,7 @@
  */
 (function (root) {
   'use strict';
-  const VERSION = '0.1.0';
+  const VERSION = '0.1.1';
   const DB = 'screenshoter',
     ST = 'soubory',
     NS = 'nastaveni',
@@ -157,18 +157,19 @@
     return h && e.composedPath && e.composedPath().includes(h);
   };
   function onPointer(e) {
+    if (e.type === 'pointerdown') armed = 0; /* Ctrl+klik není snímek; pohyb myši ho neruší (0.1.0 rušil – ruka na myši se vždycky trochu pohne) */
     if (ours(e)) return; /* tlačítko 📷 polohu kurzoru nepřepisuje */
     P.x = e.clientX;
     P.y = e.clientY;
     P.t = performance.now();
     P.typ = e.pointerType;
-    armed = 0;
   }
   let armed = 0;
   const KEY = () => S.o.klavesa || (S.os && S.os.k === 'm' ? 'AltRight' : 'ControlRight');
   function onKeyDown(e) {
     if (!S.on) return;
-    armed = e.code === KEY() && !e.repeat ? performance.now() : 0;
+    if (e.repeat && e.code === KEY()) return; /* Windows opakuje keydown držené klávesy (po ~0,5 s) – to snímek neruší */
+    armed = e.code === KEY() ? performance.now() : 0;
   }
   function onKeyUp(e) {
     if (!S.on) return;
@@ -768,19 +769,20 @@
 
   /* ---------- snímek ---------- */
   function shot(zdroj = 'api') {
-    const t = performance.now();
-    const p = S.busy.then(() => doShot(zdroj, t));
+    /* čas, pípnutí a název podle chvíle stisku, ne až po uložení předchozího snímku */
+    const t = performance.now(),
+      d = now(),
+      tp = S.on ? tony(TONY.snimek) : null;
+    const p = S.busy.then(() => doShot(zdroj, t, tp, d));
     S.busy = p.catch((e) => {
       toast('⚠ Snímek se nepovedl: ' + e.message, 6000);
       logEv({ typ: 'chyba', kde: 'snimek', zprava: String(e) });
     });
     return p;
   }
-  async function doShot(zdroj, t) {
+  async function doShot(zdroj, t, tp, d) {
     if (!S.on) return null;
-    const d = now(),
-      tp = tony(TONY.snimek),
-      poradi = ++S.n,
+    const poradi = ++S.n,
       stem = stemFor(d, poradi),
       kurzor = {
         x: P.x == null ? null : Math.round(P.x),
@@ -989,12 +991,12 @@
       key = KEY() === 'AltRight' ? 'samotný pravý Option' : 'samotný pravý Ctrl';
     const row = (txt, btn, act, stat, ok) =>
       `<div class="r">${btn ? `<button data-a="${act}">${btn}</button>` : ''}<span class="${ok ? 's' : 'x'}">${stat || ''}</span> ${txt}</div>`;
-    p.innerHTML = `<h3>📷 Screenshoter ${VERSION}${S.on ? ` · relace ${S.id} · ${S.n} snímků` : ''}</h3>
+    p.innerHTML = `<h3>📷 Screenshoter ${VERSION}${S.on ? ` · relace ${S.id} · ${S.n} snímků` : S.konec ? ` · relace ${S.id} ukončena · ${S.n} snímků` : ''}</h3>
 <p>Snímek: <b>${touchy() ? 'tlačítko 📷' : key}</b>${touchy() ? '' : ' nebo tlačítko 📷'}. Každý snímek pípne – nech zvuk zapnutý, pípnutí v hlasovce spáruje snímky s komentářem.</p>
 ${dirOK ? row('složka', S.dir ? '' : S.savedName ? `Povolit ${S.savedName}/AppScrnShts` : 'Vybrat složku', 'dir', S.dir ? '✓ ' + where() : 'zatím paměť prohlížeče', !!S.dir) : `<p class="m">Tenhle prohlížeč neumí zapisovat do složky: snímky zůstanou v paměti prohlížeče, na konci Zabalit relaci a Sdílet.</p>`}
 ${tabOK ? row('přesný obraz karty (nepovinné)', S.stream ? '' : 'Povolit', 'tab', S.stream ? '✓ zapnuto' : 'vypnuto: obraz se skládá', !!S.stream) : ''}
 ${scrOK ? row('monitory (nepovinné)', S.scr ? '' : 'Zjistit', 'scr', S.scr ? `✓ ${S.scr.screens.length}` : '', !!S.scr) : ''}
-<div class="r">${S.on ? `<button data-a="snimek">📷 Snímek</button><button data-a="zip">🗜 Zabalit relaci</button>${S.zip ? '<button class="g" data-a="share">📤 Sdílet / stáhnout zip</button>' : ''}` : '<button class="g" data-a="start">▶ Začít nahrávat</button>'}</div>
+<div class="r">${S.on ? '<button data-a="snimek">📷 Snímek</button>' : ''}${S.on || S.konec ? `<button data-a="zip">🗜 Zabalit relaci</button>${S.zip ? '<button class="g" data-a="share">📤 Sdílet / stáhnout zip</button>' : ''}` : ''}${S.on ? '' : `<button class="${S.konec ? '' : 'g'}" data-a="start">▶ ${S.konec ? 'Nová relace' : 'Začít nahrávat'}</button>`}</div>
 <div class="r">${S.on ? '<button data-a="stop">⏹ Ukončit relaci</button>' : ''}<button data-a="pip">${S.pip ? '🔊 Pípání zapnuto' : '🔇 Pípání vypnuto'}</button><button data-a="close">Zavřít</button></div>
 <p class="m">Tlačítko 📷 jde přetáhnout; podržením otevřeš tuto nabídku.</p>`;
     p.onclick = async (e) => {
@@ -1009,7 +1011,7 @@ ${scrOK ? row('monitory (nepovinné)', S.scr ? '' : 'Zjistit', 'scr', S.scr ? `�
         } else if (a === 'tab') await enableTabCapture();
         else if (a === 'scr') await enableScreens();
         else if (a === 'start') {
-          begin();
+          await begin();
           togglePanel();
           return;
         } else if (a === 'snimek') {
@@ -1044,6 +1046,7 @@ ${scrOK ? row('monitory (nepovinné)', S.scr ? '' : 'Zjistit', 'scr', S.scr ? `�
     addEventListener('keydown', onKeyDown, true);
     addEventListener('keyup', onKeyUp, true);
     addEventListener('blur', () => (armed = 0));
+    addEventListener('wheel', () => (armed = 0), { capture: true, passive: true }); /* Ctrl+kolečko = zoom, ne snímek */
     addEventListener('resize', () => ui && placeBtn());
     addEventListener('pagehide', () => S.on && logEv({ typ: 'zavreni-stranky' }, true) && writeLog());
   }
@@ -1065,8 +1068,30 @@ ${scrOK ? row('monitory (nepovinné)', S.scr ? '' : 'Zjistit', 'scr', S.scr ? `�
     else if (S.o.ui !== false) togglePanel(true);
     return api;
   }
-  function begin() {
-    if (S.on) return;
+  async function novaRelace() {
+    const byla = S.id;
+    let id = relaceId(now()),
+      k = 1;
+    while (id === byla || (S.byla || []).includes(id)) id = relaceId(now()) + '-' + ++k; /* znovu v téže minutě */
+    S.byla = (S.byla || []).concat(byla);
+    Object.assign(S, { id, t0: performance.now(), n: 0, log: [], zip: null, konec: false, vecSekundy: { s: '', k: 0 } });
+    if (S.root) {
+      try {
+        S.dir = await S.root.getDirectoryHandle(id, { create: true });
+      } catch (e) {
+        S.dir = null; /* oprávnění ke složce zmizelo: do paměti prohlížeče */
+      }
+    }
+  }
+  let zacina = false;
+  async function begin() {
+    if (S.on || zacina) return;
+    zacina = true;
+    try {
+      if (S.konec) await novaRelace();
+    } finally {
+      zacina = false;
+    }
     S.on = true;
     const tp = tony(TONY.start);
     logEv({
@@ -1088,8 +1113,10 @@ ${scrOK ? row('monitory (nepovinné)', S.scr ? '' : 'Zjistit', 'scr', S.scr ? `�
     await S.busy;
     await writeLog();
     S.on = false;
+    S.konec = true;
     if (S.stream) S.stream.getTracks().forEach((t) => t.stop());
-    toast(`⏹ Relace ${S.id} ukončena (${S.n} snímků). Nezapomeň Zabalit relaci.`, 6000);
+    S.stream = null; /* track.stop() událost „ended“ nevyvolá */
+    toast(`⏹ Relace ${S.id} ukončena (${S.n} snímků). Teď klepni na 📷 → 🗜 Zabalit relaci.`, 8000);
   }
 
   const api = {

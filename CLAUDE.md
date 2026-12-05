@@ -31,11 +31,18 @@ Proč je co tak: `DECISIONS.md`. První a hlavní uživatel: repo `SlunecniSoust
    po „ano“ `uklid … --ano` (RELACE.md zůstanou, odkazy na obrázky se nahradí poznámkou). Bez souhlasu nemazat.
 5. Nejisté přepisy (zkomoleniny) označ a rozhodni podle snímku a stavu aplikace; viz skill `prepis-hlasove-zpravy`.
 
-## Otevřené (0.1.0)
+## Kde se používá
+- Sluneční soustava 200, větev `iterace-29` (2.4b): kopie **0.1.0** v `src/vendor/screenshoter.js` (`src/vendor/` je v `.prettierignore`,
+  kopie se nesmí přeformátovat), nahrávání `?nahravani` nebo tajné menu, sonda pod kurzorem `S.probe` v `src/ui/udalosti.js`.
+  **Před skutečnou relací S200 do ní přenést 0.1.1** (0.1.0 ruší snímek pohybem myši; po Ukončit nejde zabalit zip).
+
+## Otevřené (0.1.1)
 - [ ] První skutečná relace na T460 (Windows 11, Chrome) a na telefonu/tabletu (Android, iPhone/iPad): pípnutí slyšet v hlasovce,
       výběr složky, „Sdílet kartu“, sdílení zipu z telefonu.
 - [ ] Skill `screenshoter` (krátký, odkaz na repo) navrhnout po první skutečné relaci.
 - [ ] Složený obraz: SVG, `::before`/`::after`, přechody barev a stíny chybí (zatím stačí).
+- [ ] Soubory relací v paměti prohlížeče (telefon) se po zabalení nemažou – IndexedDB časem roste.
+- [ ] Neověřeno: zvuk pípnutí v reálu, výběr složky v dialogu, F8/PrintScreen na T460, přepis české řeči s pípnutími.
 
 ## Pasti
 - OPFS a IndexedDB ze `file://` v Chromiu bez displeje hlásí SecurityError → zkoušky servírují ukázku přes vlastní http server.
@@ -46,3 +53,11 @@ Proč je co tak: `DECISIONS.md`. První a hlavní uživatel: repo `SlunecniSoust
 - `waitForFunction(n === 1)` nestačí – soubory se teprve zapisují; čekej `Screenshoter.hotovo()`.
 - Pípnutí přes řeč: hledá se úzký vrchol spektra nad okolím (ne podíl celkové energie). Čas se zpřesňuje středem plató.
   V umělé zkoušce se najde ~70 % pípnutí; zbytek snímků se spáruje posunem (`audio.pipnuti: false`).
+- Ozvěna v umělé zkoušce: `np.convolve(mode='full')[:len]`; `mode='same'` posune signál o polovinu odezvy (75 ms) → falešná chyba.
+- Chrome při zápisu do složky dělá `<soubor>.crswap`: při procházení vynechat a soubory číst hned (jinak `NotReadableError`/`NotFoundError`).
+- Spoušť: ruší ji jen jiná klávesa, klik a kolečko; pohyb myši a opakovaný keydown (Windows po ~0,5 s) ne. Pípnutí se
+  pouští v `shot()` při stisku, ne v `doShot()` (ta čeká ve frontě na uložení předchozího snímku).
+- `track.stop()` nevyvolá „ended“ → po vlastním ukončení záznamu karty nulovat `S.stream` ručně.
+- Playwright se v kontejnerech hledá na více místech (`najdiPW` ve zkouškách); bez displeje jen Chromium z Playwrightu.
+- `pkill -f` zabije i vlastní shell – procesy ukončovat podle PID. Hláška „This repository moved… Screenshoter.git“ při push
+  je jen přesměrování velikosti písmen; push prošel (ověř `git ls-remote`).

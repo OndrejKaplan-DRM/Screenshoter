@@ -6,7 +6,12 @@ import path from 'path';
 import http from 'http';
 import { fileURLToPath } from 'url';
 const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.PLAYWRIGHT || '/home/claude/.npm-global/lib/node_modules/playwright');
+/* Playwright: proměnná PLAYWRIGHT, jinak obvyklá místa v kontejneru (liší se mezi sešnami) */
+const najdiPW = () =>
+  [process.env.PLAYWRIGHT, '/home/claude/.npm-global/lib/node_modules/playwright', '/opt/npm-tools/node_modules/playwright', '/opt/node-tools/node_modules/playwright']
+    .filter(Boolean)
+    .find((p) => fs.existsSync(p)) || 'playwright';
+const { chromium } = require(najdiPW());
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'),
   out = path.resolve(process.argv[2] || '/tmp/t_karta');
 fs.mkdirSync(out, { recursive: true });

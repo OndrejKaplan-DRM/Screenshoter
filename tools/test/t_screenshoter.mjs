@@ -7,8 +7,12 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 const require = createRequire(import.meta.url);
-const PW = process.env.PLAYWRIGHT || '/home/claude/.npm-global/lib/node_modules/playwright';
-const { chromium } = require(PW);
+/* Playwright: proměnná PLAYWRIGHT, jinak obvyklá místa v kontejneru (liší se mezi sešnami) */
+const najdiPW = () =>
+  [process.env.PLAYWRIGHT, '/home/claude/.npm-global/lib/node_modules/playwright', '/opt/npm-tools/node_modules/playwright', '/opt/node-tools/node_modules/playwright']
+    .filter(Boolean)
+    .find((p) => fs.existsSync(p)) || 'playwright';
+const { chromium } = require(najdiPW());
 const here = path.dirname(fileURLToPath(import.meta.url)),
   repo = path.resolve(here, '../..'),
   out = path.resolve(process.argv[2] || '/tmp/t_screenshoter');
@@ -178,6 +182,72 @@ try {
     check('záznam karty: režim karta', m3.zachyceni.rezim === 'karta', `${tab} → ${m3.zachyceni.sirka}×${m3.zachyceni.vyska}`);
   } else console.log('PŘESKOČENO záznam karty – ' + tab);
   await p3.close();
+
+  /* 4) spoušť ve skutečném používání a konec relace (chyby 0.1.0 nalezené 2026-12-05 večer) */
+  const p4 = await browser.newPage({ viewport: { width: 1000, height: 640 } });
+  const err4 = [];
+  p4.on('pageerror', (e) => err4.push(e.message));
+  await p4.goto(URL0 + '?hned');
+  await p4.waitForFunction(() => window.Screenshoter && Screenshoter.state().on);
+  const n4 = () => p4.evaluate(async () => (await Screenshoter.hotovo(), Screenshoter.state().n));
+  const spoust = async (fn) => {
+    const a = await n4();
+    await fn();
+    await p4.waitForTimeout(350);
+    return (await n4()) - a;
+  };
+  const kb = p4.keyboard;
+  await p4.mouse.move(500, 300);
+  check('pravý Ctrl + pohyb myši o 3 px = snímek', 1 === (await spoust(async () => {
+    await kb.down('ControlRight'); await p4.mouse.move(503, 301); await kb.up('ControlRight');
+  })));
+  check('pravý Ctrl držený s opakovaným keydown (Windows) = snímek', 1 === (await spoust(async () => {
+    await kb.down('ControlRight'); await p4.waitForTimeout(450); await kb.down('ControlRight'); await kb.up('ControlRight');
+  })));
+  check('pravý Ctrl + kolečko (zoom) snímek nedělá', 0 === (await spoust(async () => {
+    await kb.down('ControlRight'); await p4.mouse.wheel(0, -100); await kb.up('ControlRight');
+  })));
+  check('pravý Ctrl + klik snímek nedělá', 0 === (await spoust(async () => {
+    await kb.down('ControlRight'); await p4.mouse.click(600, 300); await kb.up('ControlRight');
+  })));
+  check('pravý Ctrl držený přes 0,9 s snímek nedělá', 0 === (await spoust(async () => {
+    await kb.down('ControlRight'); await p4.waitForTimeout(1000); await kb.up('ControlRight');
+  })));
+  /* dva stisky rychle po sobě: druhé pípnutí hned, ne až po uložení prvního snímku */
+  const rychle = await p4.evaluate(async () => {
+    const o = Screenshoter._test.S.o, stav = o.stav;
+    o.stav = async () => (await new Promise((r) => setTimeout(r, 250)), stav()); /* uložení jako u velké aplikace */
+    const a = Screenshoter.shot(), b = Screenshoter.shot();
+    const [ma, mb] = await Promise.all([a, b]);
+    o.stav = stav;
+    return [ma.pip_od_startu_s - ma.od_startu_s, mb.pip_od_startu_s - mb.od_startu_s];
+  });
+  check('pípnutí hned při stisku (i když se ukládá předchozí snímek)', rychle.every((x) => x >= 0 && x < 0.06), rychle.map((x) => (x * 1000).toFixed(0) + ' ms').join(', '));
+  /* panel po Ukončit: Zabalit a Sdílet zůstanou (telefon jinak zip nedostane ven), Nová relace = nové id a číslování */
+  const tl4 = () => p4.evaluate(() => [...document.getElementById('screenshoter-ui').shadowRoot.querySelectorAll('.p button')].map((b) => b.dataset.a));
+  const klik4 = (a) => p4.evaluate((a) => document.getElementById('screenshoter-ui').shadowRoot.querySelector(`.p button[data-a="${a}"]`).click(), a);
+  const id1 = await p4.evaluate(() => Screenshoter.state().id);
+  await p4.evaluate(() => Screenshoter.panel(true));
+  await klik4('stop');
+  await p4.waitForFunction(() => !Screenshoter.state().on);
+  await p4.waitForTimeout(200);
+  const poKonci = await tl4();
+  check('po Ukončit relaci zůstane Zabalit a Nová relace', poKonci.includes('zip') && poKonci.includes('start') && !poKonci.includes('stop'), poKonci.join(' '));
+  await klik4('zip');
+  await p4.waitForTimeout(400);
+  const poZipu = await tl4();
+  check('po Zabalit je Sdílet / stáhnout', poZipu.includes('share'), poZipu.join(' '));
+  await klik4('start');
+  await p4.waitForFunction(() => Screenshoter.state().on);
+  await p4.evaluate(() => Screenshoter.shot());
+  const st2 = await p4.evaluate(async () => {
+    await Screenshoter.hotovo();
+    const f = await Screenshoter.files();
+    return { s: Screenshoter.state(), png: f.filter((x) => x.name.endsWith('.png')).map((x) => x.name) };
+  });
+  check('Nová relace: nové id, číslování od 1, vlastní soubory', st2.s.id !== id1 && st2.s.n === 1 && st2.png.length === 1 && /_001_DEMO_/.test(st2.png[0]), `${id1} → ${st2.s.id}, ${st2.png.join(' ')}`);
+  check('část 4 bez chyb stránky', err4.length === 0, err4.join(' | '));
+  await p4.close();
 } finally {
   await browser.close();
   srv.close();
