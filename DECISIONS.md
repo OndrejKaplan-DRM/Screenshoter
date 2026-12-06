@@ -1,5 +1,11 @@
 # DECISIONS.md – deník rozhodnutí
 
+## 2026-12-06 · licence a sloučení (Ondřej)
+
+- Licence **MIT** (`LICENSE`, `project.json`); brána H1 splněna celá.
+- 0.3.0 sloučena ze `standardy` do `main`.
+- Rozdělení `screenshoter.js` do modulů (B1) až po první skutečné relaci s 0.3.0; rozhraní se nemění.
+
 ## 2026-12-06 · verze 0.3.0 (vzkaz ze sešny S200: první skutečná relace, P1–P8)
 
 Podklad: větev `vzkaz-z-s200` (`f894173`), relace `2026-12-06_01-11_S200` (9 snímků, Windows 10, Chrome 158, DPR 1,25).

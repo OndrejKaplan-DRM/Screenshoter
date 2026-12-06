@@ -49,10 +49,9 @@ Proč je co tak: `DECISIONS.md`. První a hlavní uživatel: repo `SlunecniSoust
 - [ ] Složený obraz: SVG, `::before`/`::after`, přechody barev a stíny chybí (zatím stačí).
 - [ ] Soubory relací v paměti prohlížeče (telefon) se po zabalení nemažou – IndexedDB časem roste.
 - [ ] `screenshoter.js` má 1 861 ř. (B1 tvrdá mez 1 500): zdroj rozdělit do `src/*.js` a `tools/build.py` ho skládá do
-      jednoho `screenshoter.js` (projekty dál kopírují jeden soubor). Udělat před dalším větším přírůstkem.
+      jednoho `screenshoter.js` (projekty dál kopírují jeden soubor). Ondřej 2026-12-06: až po skutečné relaci 0.3.0.
 - [ ] Předtáčení série (posledních 1,5 s před stiskem) – jen jako volba, až bude potřeba (stojí výkon).
 - [ ] P9 (později): malé rozšíření Chromu (`captureVisibleTab`), jen když vykreslení přes SVG nebude stačit.
-- [ ] Licence: rozhodne Ondřej (standard H1).
 - [ ] Neověřeno: výběr složky a „Povolit při každé návštěvě“ ze `file://` na T460, přepis české řeči s cinknutím.
 
 ## Standardy

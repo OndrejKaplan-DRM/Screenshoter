@@ -6,7 +6,7 @@ a spárovat s tím, co jsi k němu říkal. AI pak ke každému snímku ví, co 
 jaké chyby stránka hlásila a co jsi k tomu řekl.
 
 Verze **0.3.0** (6. 12. 2026). Jeden soubor [`screenshoter.js`](screenshoter.js) bez knihoven, funguje i ze souboru na disku.
-Ladí se na [Sluneční soustavě 200](https://github.com/OndrejKaplan-DRM/SlunecniSoustava2026).
+Ladí se na [Sluneční soustavě 200](https://github.com/OndrejKaplan-DRM/SlunecniSoustava2026). Licence [MIT](LICENSE).
 
 ## Testovací relace – kontrolní seznam
 

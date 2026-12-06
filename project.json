@@ -30,5 +30,6 @@
     "settings_schema": "screenshoter.js"
   },
   "version": "0.3.0",
-  "description": "Snímky obrazovky s metadaty a pípnutím pro komentované testovací relace webových aplikací"
+  "description": "Snímky obrazovky s metadaty a pípnutím pro komentované testovací relace webových aplikací",
+  "license": "MIT"
 }

@@ -1,6 +1,6 @@
 {
  "std_version": "1.3.0",
- "date": "2026-12-06T02:40",
+ "date": "2026-12-06T02:43",
  "stage": "S2",
  "eslint": true,
  "results": {
@@ -29,10 +29,10 @@
    "values": {
     "depth_code": 2,
     "depth_data": 0,
-    "dir_width": 7,
+    "dir_width": 8,
     "asset_dir_width": 0,
-    "root_entries": 8,
-    "files": 14,
+    "root_entries": 9,
+    "files": 15,
     "nonportable_names": 0
    }
   },
@@ -234,9 +234,9 @@
    }
   },
   "H1": {
-   "f": 0.75,
+   "f": 1.0,
    "values": {
-    "manifest_fields": 6
+    "manifest_fields": 7
    }
   },
   "H2": {
@@ -270,9 +270,9 @@
    }
   },
   "I2": {
-   "f": null,
+   "f": 1.0,
    "values": {
-    "license_problems": null
+    "license_problems": 0
    }
   },
   "I3": {
@@ -308,13 +308,13 @@
   "J3": {
    "f": 1.0,
    "values": {
-    "decisions": 6
+    "decisions": 8
    }
   },
   "J4": {
    "f": 1.0,
    "values": {
-    "unsummarized": 9
+    "unsummarized": 3
    }
   },
   "J5": {
