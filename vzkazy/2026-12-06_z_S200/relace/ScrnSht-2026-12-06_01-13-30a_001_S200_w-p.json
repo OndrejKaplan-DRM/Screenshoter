@@ -1,0 +1,84 @@
+{
+ "screenshoter": "0.2.0",
+ "soubor": "ScrnSht-2026-12-06_01-13-30a_001_S200_w-p.png",
+ "poradi": 1,
+ "relace": "2026-12-06_01-11_S200",
+ "zdroj": "klavesa",
+ "cas": "2026-12-06T01:13:30.069+01:00",
+ "cas_utc": "2026-12-06T00:13:30.069Z",
+ "od_startu_s": 93.532,
+ "pip_od_startu_s": 93.553,
+ "aplikace": {
+  "kod": "S200",
+  "nazev": "Sluneční soustava 200",
+  "verze": "Verze 2.5 (zkušební)",
+  "adresa": "file:///C:/zz_VibeCoding_17_10_2026/SlunecniSoustava200_v2_5/index.html",
+  "stav": {
+   "verze": "Verze 2.5 (zkušební)",
+   "rozhrani": "dospělí",
+   "rozlozeni": "počítač",
+   "rezim": "vesmír",
+   "ohnisko": "Saturn",
+   "cas_modelu": "2026-12-06 00:12 UT",
+   "cas": "běží, stupeň 1",
+   "vyska_kamery_km": 1750000,
+   "okna": [
+    "mise („Hádanka:“)",
+    "karta tělesa („Saturn“)",
+    "titulky"
+   ]
+  }
+ },
+ "zarizeni": {
+  "os": "Windows 10",
+  "os_kod": "w",
+  "os_verze": "10.0.0",
+  "prohlizec": "Google Chrome 158.0.8127.89",
+  "trida": "počítač",
+  "trida_kod": "p",
+  "dotykovy_body": 0,
+  "jazyk": "cs-CZ",
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "okno": [
+   1536,
+   647
+  ],
+  "dpr": 1.25,
+  "obrazovka": [
+   1536,
+   864
+  ],
+  "dostupna": [
+   1536,
+   824
+  ],
+  "poloha_okna": [
+   0,
+   0
+  ],
+  "vnejsi_okno": [
+   1536,
+   824
+  ],
+  "orientace": "landscape-primary",
+  "rozsirena_plocha": false,
+  "cela_obrazovka": false,
+  "hloubka_barev": 24
+ },
+ "kurzor": {
+  "x": 442,
+  "y": 341,
+  "typ": "mouse",
+  "pred_ms": 68,
+  "pod": {
+   "prvek": "canvas#gl",
+   "cesta": "#gl"
+  }
+ },
+ "zachyceni": {
+  "rezim": "karta",
+  "sirka": 1920,
+  "vyska": 808,
+  "meritko": 1.25
+ }
+}
