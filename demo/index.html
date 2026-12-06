@@ -25,9 +25,10 @@
         left: 24px;
         top: 24px;
         width: 320px;
-        background: rgba(30, 40, 66, 0.92);
+        background: linear-gradient(180deg, rgba(40, 52, 86, 0.95), rgba(22, 30, 52, 0.95));
         border: 1px solid #4b5f8f;
         border-radius: 10px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
         padding: 12px 14px;
         z-index: 5;
       }
@@ -35,10 +36,35 @@
         margin: 0 0 6px;
         font-size: 18px;
       }
+      #panel h2::before {
+        content: 'β';
+        display: inline-block;
+        margin-right: 8px;
+        padding: 0 6px;
+        border-radius: 4px;
+        background: #e0457b;
+        color: #fff;
+      }
       #panel button,
       #panel input {
         font: inherit;
         margin-top: 6px;
+      }
+      #panel svg {
+        width: 20px;
+        height: 20px;
+        vertical-align: middle;
+        fill: #7fd1ff;
+      }
+      #seznam {
+        height: 54px;
+        overflow: auto;
+        margin-top: 8px;
+        border: 1px solid #4b5f8f;
+        font-size: 13px;
+      }
+      #seznam div {
+        padding: 1px 6px;
       }
       #zona {
         position: fixed;
@@ -57,9 +83,14 @@
     <canvas id="ov"></canvas>
     <div id="panel">
       <h2>Ukázkové okno</h2>
-      <p>Pod tímhle textem je WebGL plátno a 2D vrstva. Snímek: samotný pravý Ctrl nebo tlačítko 📷.</p>
+      <p>
+        <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" /></svg>
+        Pod tímhle textem je WebGL plátno a 2D vrstva. Snímek: samotný pravý Ctrl nebo ikona 📷.
+      </p>
       <input id="pole" value="Text v poli" />
+      <button id="zap" type="button">📷 Zapnout Screenshoter</button>
       <button id="tab" type="button">Povolit obraz karty</button>
+      <div id="seznam"><div>řádek 1</div><div>řádek 2</div><div>řádek 3</div><div>řádek 4 (odrolováno)</div><div>řádek 5</div><div>řádek 6</div></div>
     </div>
     <div id="zona" data-co="žlutá zóna (testovací)"></div>
     <script src="../screenshoter.js"></script>
@@ -67,7 +98,8 @@
       /* WebGL bez preserveDrawingBuffer: obraz jde přečíst jen ve stejném snímku po vykreslení */
       const gl = document.getElementById('gl').getContext('webgl'),
         ov = document.getElementById('ov'),
-        g = ov.getContext('2d');
+        g = ov.getContext('2d'),
+        q = new URLSearchParams(location.search);
       let n = 0;
       function size() {
         for (const c of [gl.canvas, ov]) {
@@ -85,28 +117,42 @@
         g.clearRect(0, 0, innerWidth, innerHeight);
         g.fillStyle = '#ffb020';
         g.beginPath();
-        g.arc(innerWidth * 0.62 + Math.sin(n / 40) * 60, innerHeight * 0.35, 40, 0, 6.2832);
+        g.arc(innerWidth * 0.62 + Math.sin(n / 40) * 60, innerHeight * 0.35, 40, 0, 2 * Math.PI);
         g.fill();
       }
       (function loop() {
-        n++;
+        if (!window.__stuj) n++; /* ?stuj = zastavená animace (porovnání obrazů ve zkoušce) */
         render();
         requestAnimationFrame(loop);
       })();
+      document.getElementById('seznam').scrollTop = 40;
+      window.__stuj = q.has('stuj');
+      const volby = {
+        app: 'DEMO',
+        nazev: 'Screenshoter – ukázka',
+        verze: Screenshoter.VERSION,
+        karta: true,
+        stav: () => ({ snimek_animace: n, okna: ['Ukázkové okno'] }),
+        pod: (x, y) => ({ kvadrant: (y < innerHeight / 2 ? 'horní' : 'dolní') + ' ' + (x < innerWidth / 2 ? 'levý' : 'pravý') }),
+        vykresli: render,
+        poVypnuti: () => (zap.textContent = '📷 Zapnout Screenshoter'),
+      };
+      const zap = document.getElementById('zap');
+      /* jako položka menu aplikace: zapnout = rovnou nahrávat (a v témže kliknutí vybrat nebo povolit složku) */
+      zap.onclick = () => {
+        if (Screenshoter.state().zapnuto) return Screenshoter.vypni();
+        Screenshoter.start(volby);
+        zap.textContent = '📷 Vypnout Screenshoter';
+      };
       document.getElementById('tab').onclick = () =>
         Screenshoter.enableTabCapture().then(
           (r) => (window.__tab = r),
           (e) => (window.__tab = 'chyba: ' + e.message)
         );
-      Screenshoter.start({
-        app: 'DEMO',
-        nazev: 'Screenshoter – ukázka',
-        verze: Screenshoter.VERSION,
-        stav: () => ({ snimek_animace: n, okna: ['Ukázkové okno'] }),
-        pod: (x, y) => ({ kvadrant: (y < innerHeight / 2 ? 'horní' : 'dolní') + ' ' + (x < innerWidth / 2 ? 'levý' : 'pravý') }),
-        vykresli: render,
-        hned: /[?&]hned/.test(location.search),
-      });
+      if (q.has('hned')) {
+        Screenshoter.start(volby);
+        zap.textContent = '📷 Vypnout Screenshoter';
+      }
     </script>
   </body>
 </html>

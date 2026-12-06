@@ -13,3 +13,4 @@
 {"t":"2026-12-05T22:30:44","p":"screenshoter","s":"2026-12-05-std-1-2-0-typ-library-m-","k":"sess","x":"start: std 1.2.0: typ library místo výjimek, sloučení do main","min":0}
 {"t":"2026-12-05T22:30:58","p":"screenshoter","s":"2026-12-05-std-1-2-0-typ-library-m-","k":"dec","x":"std.type library místo 10 výjimek","why":"sw-standardy 1.2.0 zná typ projektu; výjimky se stejným důvodem nahradil typ; ráčna bez regrese, křivka 91/94/97 %","alt":"nechat výjimky do 2027-06-05","min":0}
 {"t":"2026-12-05T22:30:58","p":"screenshoter","s":"2026-12-05-std-1-2-0-typ-library-m-","k":"sess","x":"konec: std 1.2.0: typ library, 10 výjimek pryč (zůstává B1), ráčna bez regrese; sloučeno do main se souhlasem Ondřeje","min":0,"why":"trvání 0 min"}
+{"t":"2026-12-06T02:14:53","p":"screenshoter","s":"2026-12-06-0-3-0-podle-vzkazu-z-s20","k":"sess","x":"start: 0.3.0 podle vzkazu z S200 (P1–P8)","min":0}
