@@ -37,6 +37,7 @@
     slozka: 'Screenshots' /* podsložka ve složce aplikace */,
     kotva: ['index.html'] /* podle čeho se pozná složka aplikace */,
     napovedaSlozky: '' /* vlastní text výzvy k výběru složky */,
+    vybratSlozku: true /* start() smí otevřít výběr složky nebo dotaz na povolení (false = zapnutí bez kliknutí) */,
     format: 'webp' /* 'webp' | 'png' */,
     kvalita: 0.9,
     klavesa: null /* výchozí pravý Ctrl, na Macu pravý Option */,
@@ -439,7 +440,7 @@
     try {
       h = await tx(NS, 'readonly', (s) => s.get(klicSlozky()));
     } catch (e) {}
-    const gesto = !navigator.userActivation || navigator.userActivation.isActive;
+    const gesto = S.o.vybratSlozku !== false && (!navigator.userActivation || navigator.userActivation.isActive);
     try {
       if (h && h.queryPermission) {
         let p = await h.queryPermission({ mode: 'readwrite' });
@@ -843,6 +844,9 @@
       hodnoty = {};
     let s = styl(cs, platno ? 'div' : tag, rodic, st, hodnoty);
     if (platno || st.predci.has(el)) s += 'background:transparent;'; /* plátna jsou nakreslená pod DOM */
+    /* posuvník jen tam, kde ho stránka opravdu má (v obraze mívají posuvníky jinou šířku a obsah by „přetekl“) */
+    if (cs.overflowX === 'auto' && el.scrollWidth <= el.clientWidth) s += 'overflow-x:hidden;';
+    if (cs.overflowY === 'auto' && el.scrollHeight <= el.clientHeight) s += 'overflow-y:hidden;';
     c.setAttribute('style', s);
     if (platno) return c;
     for (const pp of ['::before', '::after']) {

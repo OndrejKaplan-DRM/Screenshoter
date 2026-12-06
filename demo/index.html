@@ -150,7 +150,8 @@
           (e) => (window.__tab = 'chyba: ' + e.message)
         );
       if (q.has('hned')) {
-        Screenshoter.start(volby);
+        /* zapnutí bez kliknutí (zkoušky): bez dialogu výběru složky */
+        Screenshoter.start(Object.assign({}, volby, { vybratSlozku: false }));
         zap.textContent = '📷 Vypnout Screenshoter';
       }
     </script>

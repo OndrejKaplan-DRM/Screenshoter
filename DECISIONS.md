@@ -1,5 +1,55 @@
 # DECISIONS.md – deník rozhodnutí
 
+## 2026-12-06 · verze 0.3.0 (vzkaz ze sešny S200: první skutečná relace, P1–P8)
+
+Podklad: větev `vzkaz-z-s200` (`f894173`), relace `2026-12-06_01-11_S200` (9 snímků, Windows 10, Chrome 158, DPR 1,25).
+Rozhodnutí Ondřeje: 1a vlastní vykreslení stránky bez dialogů, obraz karty jen volba · 2a jednou vybrat složku aplikace,
+`Screenshots/` najít nebo vytvořit · 3b série dvojím ťuknutím pravého Ctrl · 4 WebP. T460 = Windows 10 (ne 11).
+
+Ověření zjištění v kódu a datech: Z1 (7 kliknutí, 2 dialogy) – panel 0.2 opravdu chtěl složku, kartu a Začít; Z2 – obraz,
+kurzor, `pod` a `stav` se braly v `doShot` až na řadě: stisk → zápis 3,4–8,7 s u samostatných snímků, `pred_ms` −3 037
+až −18 003; Z3/Z10 – snímky 1920 × 808 a 1920 × 1080 v jedné relaci, pevné `width/height` v `getDisplayMedia`; Z4 – záznam
+009 chybí; příčina (3/5): `writeLog` mohl běžet dvakrát současně a starší zápis přepsal novější; Z7 – popisek skládal
+`savedName` + „/AppScrnShts“. Z5, Z6, Z8, Z9 převzaty (měření sešny S200).
+
+- **P1 okamžik stisku**: `shot()` hned zmrazí čas, kurzor, `pod`, `stav`, chyby a výkon, pustí cvak a obraz vezme
+  v nejbližším snímku prohlížeče; fronta řadí jen kódování a zápis. Zkouška: 4 snímky za ~1 s s kódováním zpomaleným
+  na 400 ms → stav stránky zachycen 38–41 ms po stisku, poslední snímek uložen 1,1 s po stisku, kurzor z okamžiku stisku.
+  Mez zkoušky 150 ms (bez displeje naměřeno 38–92 ms; cíl 100 ms platí pro T460 a ukáže `ms` v záznamu).
+- **P2 souhlasy**: `start()` rovnou nahrává (bez Začít); v témže kliknutí otevře výběr složky aplikace, nebo požádá
+  o povolení uložené (klíč `slozka:<app>`, každá aplikace svou). Ve vybrané složce ověří `kotva` (index.html), najde
+  nebo vytvoří `Screenshots/` a oznámí to v řádku ▶. Vybraná přímo `Screenshots/` se bere tak, jak je. Bez gesta nebo
+  s `vybratSlozku: false` se dialog neotevře (paměť prohlížeče, složka podržením 📷). Obraz karty jen s `karta: true`,
+  bez `width/height` (Z3); „Monitory“ (`getScreenDetails`) pryč. Z7: popisek „povolit <složka>/“.
+- **P3 vykreslení přes SVG foreignObject** (výchozí): plátna (i WebGL) se kreslí přímo ve stejném snímku po vykreslení
+  aplikace, DOM jako klon s vypočtenými styly (jen rozdíly proti výchozím a rodiči), pseudo-prvky jako pravidla,
+  hodnoty polí, obrázky jako data URL, odrolování. Věrnost proti obrazu karty (t_karta, skutečný Chrome, 900 × 560,
+  zastavená animace): průměrný rozdíl 3,19, 1,64 % pixelů s rozdílem > 40; po opravě falešného posuvníku 1,86 a 0,80 %
+  (3 běhy stejně) → meze zkoušky 4 a 2 %. Záložní složení zůstává (Safari, chyba vykreslení).
+- **P4 zvuk**: cvak = dvě klapky šumu 1–4 kHz 25 ms od sebe + chirp 2 → 5 kHz 30 ms (značka). Probliknutí rámečku až po
+  zachycení obrazu. Detekce korelací se vzorem (normovaná, pásmo 1,8–5,2 kHz). Měření (řeč, Opus 24 kbit/s, 20 značek):
+  DRR +6, 0, −6 dB → chirp 20/20 bez falešných, pípnutí 0.2 při −6 dB 18/20 a 2 falešná; DRR −16,5 dB → chirp 0/20,
+  pípnutí 20/20. Umělá ozvěna ve zkoušce měla omylem DRR −16,5 dB (normalizace celé odezvy); nově 0 dB (telefon ~1 m).
+  Práh 0,30: na značkách 0,35–0,49, jinde nejvýš 0,26. 20 kHz (návrh Ondřeje) ne: Opus a repro notebooku ho nepřenesou (Z9).
+- **P5 vzhled**: monospace 11,5 px, černé poloprůhledné pozadí, jediná barva #7cffa0, řádek konzole `[scr] …` s ▌,
+  ikona = obrys foťáku 26 px, po 4 s 20 % průhlednosti, při snímku problikne; `poloha`, `skryt`, `napovedaSlozky`.
+- **P6 WebP + metadata**: WebP q0,9 (ukázka 1000 × 640: 21 kB), blok XMP s metadaty (VP8X příznak 0x04, Pillow ho čte),
+  jeden soubor na snímek; vše v `relace.jsonl` (zařízení jednou ve `start`, okno jen při změně); chyby stránky
+  (`console.error`, `error`, `unhandledrejection`, nejvýš 10 na snímek), fps, délka snímku p95, paměť. PNG s iTXt jako volba
+  a tam, kde prohlížeč WebP neumí.
+- **P7 série**: dvojí ťuknutí do 350 ms. Z relace: rychlé stisky 004–007 měly rozestupy 0,61 / 0,23 / 0,30 s – rychlé
+  dvojice (≤ 0,30 s) jsou série, 0,61 s už samostatný snímek; 350 ms = 0,30 s + rezerva. První ťuknutí fotí hned. Klip
+  MediaRecorder z plátna (plátna každý snímek, DOM po ~0,5 s), VP9, 15 fps, 1,5 Mb/s, šířka nejvýš 1280 px (bez displeje
+  45 snímků, 85 kB). Předtáčení zatím ne.
+- **P8 zpracování**: chirp korelací, záznam z `relace.jsonl` (relace do 0.2 s JSON vedle snímků taky), klip po 0,5 s do
+  náhledů a mřížky, chyby/výkon/časy fází v RELACE.md. Chyba nalezená zkouškou: `.webm` je přípona hlasovek → klip
+  série se bral jako hlasovka; soubory ve složce relace se za hlasovky už neberou.
+- Drobnosti: `drawMarker` resetuje transformaci (v záložním složení se při DPR ≠ 1 terčík kreslil na k² místě);
+  zápis záznamu řazený a nejvýš jednou za 1,5 s (Z4); `VYCHOZI` = jediné místo voleb (standard C1); `screenshoter.js`
+  1 861 ř. – nad tvrdou mezí B1 (1 500); výjimka platí (do projektů se kopíruje jeden soubor), rozdělení zdroje
+  do modulů se sestavením do jednoho souboru je v `CLAUDE.md` → Otevřené.
+- Nepřevzato: P9 rozšíření Chromu (až když P3 nebude stačit), předtáčení série.
+
 ## 2026-12-05 22:30 · sw-standardy 1.2.0: typ `library` (Ondřej)
 
 - `project.json` → `std.type: "library"`; smazané výjimky E1, E3, F1, F2, F3, F5, H2, G4, D4, D5 (skill je teď u knihovny

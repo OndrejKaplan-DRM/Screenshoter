@@ -24,10 +24,11 @@
   "budgets": {},
   "std": {
     "stage": "S2",
-    "std_version": "1.2.0",
+    "std_version": "1.3.0",
     "changelog": "DECISIONS.md",
-    "type": "library"
+    "type": "library",
+    "settings_schema": "screenshoter.js"
   },
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Snímky obrazovky s metadaty a pípnutím pro komentované testovací relace webových aplikací"
 }
