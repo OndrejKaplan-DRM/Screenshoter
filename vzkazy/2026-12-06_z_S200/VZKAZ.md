@@ -11,6 +11,15 @@ Relace `2026-12-06_01-11_S200`: 9 snímků, bez hlasovky.
 Obsah složky: `obrazovky/` (15 snímků obrazovky od Ondřeje, zmenšené na 1280 px, bez 3 duplikátů), `relace/` (JSON
 snímků a `relace.jsonl` bez PNG), `mereni/` (výřez textu: PNG, WebP 90, WebP 75).
 
+## Rozhodnutí Ondřeje (6. 12. 02:04)
+| Otázka | Odpověď |
+|---|---|
+| 1 Obraz | **a)** vlastní vykreslení stránky bez dialogů (P3); obraz karty jen jako volba |
+| 2 Složka | **a)** jednou vybere složku aplikace, `Screenshots/` se najde nebo vytvoří samo (P2) |
+| 3 Série | **b)** **dvojí ťuknutí pravým Ctrl** (ne Shift + pravý Ctrl). Návrh K: první ťuknutí vyfotí hned jako dnes (jednotlivý snímek se nezdrží); přijde-li druhé do ~0,4 s, z prvního snímku se stane klíčový snímek série a začne klip. Mez odvodit z měření. |
+| 4 Formát | **WebP** (q0,9), PNG jen jako volba (P6) |
+| Zařízení | T460 = **Windows 10 Pro 22H2 (build 19045)**, i5-6300U, 8 GB RAM – ne Windows 11 (opravit v `CLAUDE.md` „Otevřené“) |
+
 ## Ondřejovy poznámky (6. 12. 01:45, výňatky doslovně)
 1. **Souhlasy:** „proč musím odsouhlasit tolik věcí? … Prostě pustím screenshoter a jedu. … automaticky by to mělo dělat
    screenshoty v adresáři "Screenshots" (nebo podobně) v místě, kde je soubor index.html … Chci skutečně primitivní
@@ -93,13 +102,13 @@ psát do `relace.jsonl`: zařízení jednou v záznamu `start`, u snímku jen to
 
 PNG nechat jako volbu (`format: 'png'`). Výsledek: 9 snímků zhruba 1,1 MB a 10 souborů místo 9,6 MB a 19 souborů.
 
-**P7 – série (Shift + pravý Ctrl; záložně dvojí ťuk pravým Ctrl).** Uloží se klíčový snímek WebP a 3s klip WebM/VP9.
+**P7 – série (dvojí ťuknutí pravým Ctrl – rozhodnuto).** Uloží se klíčový snímek WebP a 3s klip WebM/VP9.
 - Klip nahrává MediaRecorder z `canvas.captureStream(15)`.
 - Na plátno se každý snímek kreslí WebGL a přes něj vrstva DOM přes foreignObject, obnovovaná asi po 0,5 s.
 - Datový tok 1–2 Mb/s vychází na 0,4–0,8 MB (odhad).
 
 Celá série má jeden záznam v JSON. Předtáčení (posledních 1,5 s před stiskem) jen jako volbu, protože kruhová paměť stojí
-výkon. Pozor: na některých Windows je Ctrl+Shift přepínání jazyka klávesnice (u Ondřeje neověřeno).
+výkon.
 
 **P8 – `zpracuj_relaci.py`:** matched filter na chirp, rozložení WebM na snímky (ffmpeg) do mřížky, WebP náhledy.
 
